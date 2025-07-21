@@ -1,0 +1,10 @@
+### Registration request
+POST http://localhost:5001/Authentication/register
+Content-Type: application/json
+
+{
+  "fullName": "Example Patient",
+  "nameToShow": "Example",
+  "email": "patient@example.com",
+  "password": "{{password}}"
+}

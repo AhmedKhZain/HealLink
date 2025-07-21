@@ -1,0 +1,15 @@
+@token = {{jwtToken}}
+
+### Make a subscription request
+POST http://localhost:5001/api/Request/MakeNewSubscriptionRequest
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "patientId": "00000000-0000-0000-0000-000000000000",
+  "doctorId": "00000000-0000-0000-0000-000000000000",
+  "plan": "Weekly",
+  "paymentId": "pm_card_visa",
+  "requestTypename": "Initial",
+  "fileLink": ""
+}

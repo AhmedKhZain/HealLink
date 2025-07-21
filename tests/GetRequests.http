@@ -1,0 +1,6 @@
+@token = {{jwtToken}}
+
+### Get requests
+GET http://localhost:5001/api/Request/GetRequests/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+Authorization: Bearer {{token}}

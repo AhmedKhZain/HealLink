@@ -1,0 +1,6 @@
+@token = {{jwtToken}}
+@baseUrl = http://localhost:5001/
+
+PUT {{baseUrl}}api/Doctor/CancelRequest/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+Authorization: Bearer {{token}}

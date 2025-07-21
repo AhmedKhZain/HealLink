@@ -1,0 +1,8 @@
+### Create a verification/reset token
+POST http://localhost:5001/Authentication/Tokens
+Content-Type: application/json
+
+{
+  "email": "patient@example.com",
+  "type": "password-reset"
+}
