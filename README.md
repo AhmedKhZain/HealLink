@@ -17,16 +17,17 @@ HealLink is a **Clean Architecture ASP.NET Core Web API** for a subscription-bas
 - [Getting Started](#getting-started)
 - [API Overview](#api-overview)
 - [Project Notes](#project-notes)
+- [Skills & Concepts Applied](#skills--concepts-applied)
 
 ---
 
 ## Motivation
 
-Healthcare platforms are a good domain to practice engineering on because they combine several non-trivial concerns at once: identity and role-based access, sensitive personal data, stateful business workflows (requests → acceptance → subscription → renewal/cancellation), and money movement with external payment providers. Simple CRUD tutorials rarely force you to deal with those together.
+Healthcare platforms are a good domain to practice engineering on because they combine several non-trivial concerns at once: identity and role-based access, sensitive personal data, stateful business workflows (requests -> acceptance -> subscription -> renewal/cancellation), and money movement with external payment providers. Simple CRUD tutorials rarely force you to deal with those together.
 
 HealLink was built in **February 2025** as a portfolio/CV project with two goals:
 
-1. **Learn by building a complete, realistic backend** rather than a collection of isolated exercises — from domain invariants and validation pipelines to JWT authentication, EF Core migrations, SMTP email delivery, and Stripe payment intents.
+1. **Learn by building a complete, realistic backend** rather than a collection of isolated exercises - from domain invariants and validation pipelines to JWT authentication, EF Core migrations, SMTP email delivery, and Stripe payment intents.
 2. **Demonstrate production-minded habits** in a portfolio piece: clear layer boundaries, explicit error handling instead of throwing exceptions for expected business failures, transactional writes with compensating actions on failure, nullable-safe code that compiles cleanly, and disciplined secret management.
 
 The result is a codebase that shows *how* decisions are made, not just *what* libraries were used.
@@ -37,7 +38,7 @@ The result is a codebase that shows *how* decisions are made, not just *what* li
 
 | Decision | Reason |
 | --- | --- |
-| **Clean Architecture with six projects** (`Common`, `Domain`, `Application`, `Infrastructure`, `Contracts`, `Api`) | Keep business rules independent of EF Core, ASP.NET Core, Stripe, and SMTP. Dependencies point inward: `Api → Application/Infrastructure/Contracts → Domain → Common`. |
+| **Clean Architecture with six projects** (`Common`, `Domain`, `Application`, `Infrastructure`, `Contracts`, `Api`) | Keep business rules independent of EF Core, ASP.NET Core, Stripe, and SMTP. Dependencies point inward: `Api -> Application/Infrastructure/Contracts -> Domain -> Common`. |
 | **CQRS with MediatR** | Each use case is one command or query with one handler and one request/response contract. This makes features easy to locate, reason about, and test without a fat service layer. |
 | **Validation & authorization as MediatR pipeline behaviors** | FluentValidation rules and role checks run centrally before handlers, so handlers stay focused on business logic instead of repeating guards. |
 | **`ResultOf<T>` instead of exceptions for expected failures** | Business failures (not found, conflict, invalid state, payment declined) are values, not crashes. Handlers return `ResultOf<T>`, and controllers map it to HTTP status codes and Problem Details via `Match`. This keeps control flow explicit and makes failure cases visible in the type signature. |
@@ -72,11 +73,11 @@ The result is a codebase that shows *how* decisions are made, not just *what* li
 ### 4. Subscription requests & payment lifecycle
 The core workflow ties domain state and payments together:
 
-1. **Create request** (`Initial` or `Renewal`): the patient selects a doctor and plan, and Stripe authorizes the payment with `capture_method: manual` — funds are held, not yet charged.
+1. **Create request** (`Initial` or `Renewal`): the patient selects a doctor and plan, and Stripe authorizes the payment with `capture_method: manual` - funds are held, not yet charged.
 2. **Business checks on acceptance**:
    - An `Initial` request is rejected if an active subscription already exists for that patient/doctor pair.
    - A `Renewal` request requires an existing subscription; the subscription is extended by the plan duration.
-3. **Doctor accepts**: Stripe captures the authorized payment intent, the payment is marked as captured, the request is accepted, and the subscription is created or renewed — all inside one database transaction.
+3. **Doctor accepts**: Stripe captures the authorized payment intent, the payment is marked as captured, the request is accepted, and the subscription is created or renewed - all inside one database transaction.
 4. **Compensating refund**: if that transaction fails after capture, the payment is refunded through Stripe and a `RefundItem` is persisted.
 5. **Reject or cancel**: the payment intent is cancelled, the request is marked cancelled/rejected, and the payment status is updated. Failed cancellations are recorded explicitly (`MarkAsFailedToCancel`).
 
@@ -92,10 +93,10 @@ The core workflow ties domain state and payments together:
 ## Architecture
 
 ```
-HealLink.Api  ──►  HealLink.Contracts ──►  healLink.Application ──►  HealLink.Domain ──►  Common
-     │                                              ▲                      ▲
-     └────────────────► HealLink.Infrastructure ─────┘                      │
-                              └─────────────────────────────────────────────┘
+HealLink.Api  -->  HealLink.Contracts -->  healLink.Application -->  HealLink.Domain -->  Common
+     |                                              ^                      ^
+     +----------------> HealLink.Infrastructure -----+                      |
+                              +---------------------------------------------+
 ```
 
 | Project | Responsibility |
@@ -111,11 +112,11 @@ HealLink.Api  ──►  HealLink.Contracts ──►  healLink.Application ─�
 
 ```
 HTTP request
-  → Controller builds a command/query from the contract DTO
-  → MediatR pipeline: ValidationBehavior → AuthorizationBehavior
-  → Handler calls domain methods + repositories + external services
-  → Handler returns ResultOf<T> (value or list of Error)
-  → ApiController.Match / MapResult converts it to 2xx, ValidationProblem, or Problem Details
+  -> Controller builds a command/query from the contract DTO
+  -> MediatR pipeline: ValidationBehavior -> AuthorizationBehavior
+  -> Handler calls domain methods + repositories + external services
+  -> Handler returns ResultOf<T> (value or list of Error)
+  -> ApiController.Match / MapResult converts it to 2xx, ValidationProblem, or Problem Details
 ```
 
 ### The Result pattern
@@ -235,6 +236,45 @@ Sample HTTP requests with placeholder values live in `tests/` (`.http` files for
 - This clean release contains **no credentials** in the working tree or Git history, keeps unused dependencies out of the solution, and pins packages to compatible, non-vulnerable versions.
 - `dotnet build HealLink.sln` finishes with **0 errors and 0 warnings**.
 
-## License
+## Skills & Concepts Applied
 
-Provided for educational and portfolio purposes.
+Everything below was learned and put into practice while building HealLink - grouped by area, with the concrete place it is used in the codebase.
+
+### Architecture & Design
+
+- **Clean Architecture** - Learned to separate responsibilities into independent projects so business rules never depend on ASP.NET Core, EF Core, or Stripe. Applied across `Common`, `HealLink.Domain`, `healLink.Application`, `HealLink.Infrastructure`, `HealLink.Contracts`, and `HealLink.Api`, with all dependencies pointing inward.
+- **Domain-Driven Design (DDD)** - Learned to model the business vocabulary explicitly (requests, subscriptions, payments, plans, tokens) instead of building an anemic CRUD model. Applied in the `HealLink.Domain` entities and domain enums that mirror the subscription workflow.
+- **Rich Domain Models** - Learned to keep setters private and expose intention-revealing methods that protect invariants. Applied in `User.UpdatePassword`, `Doctor.Approve`, `DoctorRequest.Accept`/`Reject`/`Cancel`, `PatientDoctorSubscription.RenewSubscription`, `Payment.MarkAsCaptured`/`MarkAsCancelled`, and `UserToken.MarkUsed`.
+- **CQRS (Command Query Responsibility Segregation)** - Learned to split write operations (commands) from read operations (queries) into focused use cases. Applied in every feature folder under `healLink.Application` (e.g. `MakeNewSubscriptionRequestCommand`, `AcceptRequestCommand`, `GetMedicalHistoryQuery`, `GetSubscriptionsHistoryQuery`).
+- **MediatR** - Learned to decouple controllers from handlers using in-process request dispatch (`ISender.Send`). Applied in all controllers and in the 100+ command/query handlers registered from the application assembly.
+- **MediatR Pipeline Behaviors** - Learned to run cross-cutting logic before/after every handler via `IPipelineBehavior<TRequest, TResponse>` constrained to `IResultOf`. Applied in `ValidationBehavior` (FluentValidation) and `AuthorizationBehavior` (role checks from `[Authorize]` attributes on requests).
+- **Repository Pattern** - Learned to hide data-access details behind application-owned interfaces and provide both generic operations and domain-specific queries. Applied through `IUsersRepository`, `IDoctorRequestRepository`, `ISubscriptionRepository`, `IMedicalHistoryRepository`, `IPaymentRepository`, and their EF Core implementations, using `AsNoTracking()` for read-only queries.
+- **Unit of Work & Data Consistency** - Learned to group multiple repository changes into one atomic commit/rollback boundary. Applied in `EfUnitOfWork.ExecuteInTransactionAsync`, used when accepting a request (payment + subscription + request) and when resetting a password (user + token), with a compensating Stripe refund if the transaction fails after capture.
+- **ResultOf<T> / Explicit Error Handling** - Learned to model expected business failures as values instead of exceptions, and to branch with `Match`. Applied everywhere in handlers and controllers through `ResultOf<T>`, `Done`, `Error`, `ErrorType`, and `ApiController.MapResult`/`Problem`.
+- **Smart Enums (`Ardalis.SmartEnum`)** - Learned to attach behaviour and metadata to enum-like concepts instead of using raw integers. Applied in `Role`, `TokenTypes`, `DoctorSubscriptionPlan` (price + duration), `RequestType`, `PaymentStatus`, `MedicalHistoryType`, and `StripeConfirmationMethodTypes`.
+
+### Data & Persistence
+
+- **Entity Framework Core (Code First)** - Learned to define schemas in C#, configure relationships with Fluent API, and evolve the database through migrations. Applied in `HealLinkDbContext`, the `Persistence/Configurations` classes, and the migration history in `HealLink.Infrastructure/Persistence/Migrations`.
+- **Async LINQ, Pagination & Filtering** - Learned to write non-blocking queries with `async`/`await` and `CancellationToken`, plus `Skip`/`Take` paging. Applied in `GetMedicalHistoriesByUserIdAsync` (page size, page number, optional `MedicalHistoryType` filter) and in subscription-history queries.
+- **Audit Logging** - Learned to track entity changes with a reusable abstraction. Applied via `IAuditable`, `AuditLog`, `AuditActionType`, and `AuditableEntityExtensions.Serialize`.
+
+### API & Application Layer
+
+- **ASP.NET Core Web API** - Learned to design RESTful controllers, use `[ApiController]` model binding, and return consistent HTTP responses. Applied in the five feature controllers plus the `ApiController` base class that wraps successes in `ApiResponse<T>` and failures in Validation Problems / Problem Details.
+- **Dependency Injection (IoC)** - Learned to compose the application through extension methods and choose appropriate service lifetimes. Applied in `AddPresentation`, `AddInfrastructure`, and `AddApplication` (`AddScoped` repositories and unit of work, `AddSingleton` token generator/password hasher, `IOptions<T>` for settings).
+- **FluentValidation** - Learned to write declarative request rules and register validators automatically from the assembly. Applied via `ValidationBehavior`, which converts validation failures into `Error.Validation` entries mapped to HTTP 400.
+- **DTOs & Mapping Extensions** - Learned to keep domain entities out of the public API surface. Applied in `HealLink.Contracts` with request-to-command and entity-to-response mapping extensions (e.g. `RegisterRequest.ToCommand()`, `FromAuthenticationResult()`, `ToSubscriptionHistoryResponse()`).
+- **Swagger / OpenAPI** - Learned to expose and document an API for consumers. Applied with Swashbuckle (Swagger UI at the root in Development, JSON at `/swagger/v1/swagger.json`) and `.http` sample requests in `tests/`.
+- **CORS & Global Error Handling** - Learned to configure cross-origin access and centralised exception/Problem Details handling. Applied with the `AllowAll` policy, `UseExceptionHandler()`, and `AddProblemDetails()` in `Program.cs` / presentation DI.
+
+### Security & External Integrations
+
+- **JWT Bearer Authentication** - Learned to issue HMAC-SHA256 signed tokens with claims and validate issuer, audience, lifetime, and signing key. Applied in `TokenGenerator` and `AddInfrastructure`'s `AddJwtBearer` configuration.
+- **Role-Based Authorization & Current-User Context** - Learned to enforce roles inside the application layer, not just via controller attributes. Applied in `AuthorizationBehavior`, `ICurrentUserProvider`, and `CurrentUserProvider` (backed by `IHttpContextAccessor`), including passing the acting admin's id to `Doctor.Approve`.
+- **Password Hashing (BCrypt)** - Learned to store salted hashes instead of plain text and verify credentials on login. Applied through `Common.Services.IPasswordHasher` and `HealLink.Infrastructure.Common.Authentication.PasswordHasher.PasswordHasher`.
+- **Token Lifecycle / Refresh Tokens** - Learned to generate, expire, and invalidate one-use tokens. Applied in `UserToken` (`TokenTypes.EmailConfirmation`, `TokenTypes.PasswordReset`, `TokenTypes.RefreshToken`), `TokenGenerator`, and the login/confirm/reset handlers.
+- **Stripe Payment Integration** - Learned to work with manual payment authorization and capture, cancellation, and refunds against a real payment provider. Applied in `StripePaymentService` (`AuthorizePayment`, `CapturePayment`, `CancelPayment`, `RefundPayment`) wired to `StripeSettings` via `IOptions<StripeSettings>`.
+- **SMTP Email Delivery (MailKit)** - Learned to send HTML emails through an SMTP host using configured credentials. Applied in `EmailService` for email confirmation and password-reset tokens.
+- **Configuration & Secret Management** - Learned to keep credentials out of source control and bind typed settings sections safely. Applied with `appsettings.example.json`, an ignored `appsettings.json`, and `IOptions<T>` for `JwtSettings`, `EmailSettings`, `StripeSettings`, and `CloudinarySettings`.
+- **Nullable Reference Types & Warning-Free Build** - Learned to work with `<Nullable>enable</Nullable>` across all projects and remove nullability warnings with explicit guards. Applied throughout the solution, achieving 0 compiler warnings.
