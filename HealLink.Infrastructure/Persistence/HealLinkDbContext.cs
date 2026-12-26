@@ -1,11 +1,11 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Domain.Admins;
 using HealLink.Domain.Doctors;
 using HealLink.Domain.MedicalHistories;
 using HealLink.Domain.PatientDoctorSubscriptions;
 using HealLink.Domain.Patients;
-using HealLink.Domain.Patients.HealLink.Domain.Patients;
 using HealLink.Domain.Payments;
 using HealLink.Domain.Prescriptions;
 using HealLink.Domain.Requests;

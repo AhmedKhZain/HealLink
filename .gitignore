@@ -73,10 +73,12 @@ coverage*.json
 *.old
 *.backup
 
-## App settings
+## App settings (secrets stay local)
 appsettings.json
-!appsettings.global.json
-!appsettings.template.json
+appsettings.*.local.json
+.env
+.env.*
+!appsettings.example.json
 
 ## OS junk files
 .DS_Store

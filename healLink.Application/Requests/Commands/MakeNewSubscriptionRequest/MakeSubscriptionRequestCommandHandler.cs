@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Domain.Payments;
@@ -17,9 +18,9 @@ public class MakeSubscriptionRequestCommandHandler
     IPaymentRepository paymentRepository,
     IPaymentService paymentService,
     ISubscriptionRepository subscriptionRepository)
-    : IRequestHandler<MakeSubscriptionRequestCommand, ErrorOr<Guid>>
+    : IRequestHandler<MakeSubscriptionRequestCommand, ResultOf<Guid>>
 {
-    public async Task<ErrorOr<Guid>> Handle(MakeSubscriptionRequestCommand request, CancellationToken cancellationToken)
+    public async Task<ResultOf<Guid>> Handle(MakeSubscriptionRequestCommand request, CancellationToken cancellationToken)
     {
         if (!await patientRepository.ExistsByUserIdAsync(request.PatientId)
             || !await doctorRepository.ExistsAsync(request.DoctorId))
@@ -71,7 +72,7 @@ public class MakeSubscriptionRequestCommandHandler
             async () => await paymentRepository.AddPaymentAsync(PaymentToAdd)
             );
 
-        if (result.IsError)
+        if (result.IsFailure)
         {
             try
             {

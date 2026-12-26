@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using FluentValidation;
 using HealLink.Application.Common.Authorization;
 using MediatR;
@@ -16,7 +16,7 @@ public record AddMedicalHistoryCommand(
     string FileLink,
     string Description,
     string Type
-) : IRequest<ErrorOr<AddMedicalHistoryCommandResponse>>
+) : IRequest<ResultOf<AddMedicalHistoryCommandResponse>>
 {
     public class AddMedicalHistoryCommandValidator : AbstractValidator<AddMedicalHistoryCommand>
     {

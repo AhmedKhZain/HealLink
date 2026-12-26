@@ -1,4 +1,4 @@
-﻿using HealLink.Domain.Patients.HealLink.Domain.Patients;
+using HealLink.Domain.Patients;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using System;

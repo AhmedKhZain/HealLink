@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+﻿using Common.Errors;
+using Common.ResultOf;
 using HealLink.Domain.Admins;
 using HealLink.Domain.PatientDoctorSubscriptions;
 using HealLink.Domain.Prescriptions;
@@ -36,14 +37,14 @@ namespace HealLink.Domain.Doctors
             PracticeLicenseNumber = licenseNumber;
             CreatedAt=DateTime.UtcNow;
         }
-        public ErrorOr<Success> Approve (Guid adminId)
+        public ResultOf<Done> Approve(Guid adminId)
         {
             if (IsApproved)
-                return Error.Conflict("The Doctor is already approved by some one.");
+                return Error.Conflict("Doctor.AlreadyApproved", "The Doctor is already approved by someone.");
             ApprovedByAdminId = adminId;
             ApprovedAt = DateTime.UtcNow;
             IsApproved = true;
-            return Result.Success;
+            return Done.Default;
         }
         public void UpdateDoctorData(string? syndicateIdImageLink, string? nationalId, string? licenseNumber)
         {

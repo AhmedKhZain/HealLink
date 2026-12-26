@@ -1,13 +1,14 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using MediatR;
 
 namespace HealLink.Contracts.Doctors;
 
 public class GetSubscriptionsHistoryQueryHandler 
-    (ISubscriptionRepository subscriptionRepository): IRequestHandler<GetSubscriptionHistoryQuery, ErrorOr<IEnumerable<SubscriptionHistoryResponse>>>
+    (ISubscriptionRepository subscriptionRepository): IRequestHandler<GetSubscriptionHistoryQuery, ResultOf<IEnumerable<SubscriptionHistoryResponse>>>
 {
-    public async Task<ErrorOr<IEnumerable<SubscriptionHistoryResponse>>> Handle(GetSubscriptionHistoryQuery request, CancellationToken cancellationToken)
+    public async Task<ResultOf<IEnumerable<SubscriptionHistoryResponse>>> Handle(GetSubscriptionHistoryQuery request, CancellationToken cancellationToken)
     {
         var subscriptions = await subscriptionRepository.GetDoctorHistoryByIdAsync(request.DoctorId);
 
@@ -17,7 +18,7 @@ public class GetSubscriptionsHistoryQueryHandler
         var result= subscriptions.ToSubscriptionHistoryResponse();
 
 
-        return result.ToErrorOr();
+        return result.ToResultOf();
     }
 
 

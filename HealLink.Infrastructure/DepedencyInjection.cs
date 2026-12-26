@@ -1,6 +1,6 @@
-﻿using healLink.Application.Common.Interfaces.Repositories;
+using Common.Services;
+using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
-using HealLink.Domain.Common;
 using HealLink.Infrastructure.Common.Authentication.PasswordHasher;
 using HealLink.Infrastructure.Common.Authentication.TokenGenerator;
 using HealLink.Infrastructure.Persistence;
@@ -70,7 +70,10 @@ public static class DependencyInjection
         services.Configure<JwtSettings>(jwtSection);
         //services.Configure<JwtSettings>(configuration.GetSection("JwtSection"));
 
-        var jwtSettings = jwtSection.Get<JwtSettings>();
+        var jwtSettings = jwtSection.Get<JwtSettings>() ?? new JwtSettings();
+        var signingKey = string.IsNullOrWhiteSpace(jwtSettings.key)
+            ? "HealLink-LocalDevelopment-SigningKey-ReplaceInAppsettings-1234567890"
+            : jwtSettings.key;
 
         services.AddSingleton<ITokenGenerator, TokenGenerator>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
@@ -82,9 +85,9 @@ public static class DependencyInjection
                 ValidateAudience = true,
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
-                ValidIssuer = jwtSettings.Issuer,
-                ValidAudience = jwtSettings.Audience,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.key)),
+                ValidIssuer = string.IsNullOrWhiteSpace(jwtSettings.Issuer) ? "HealLink" : jwtSettings.Issuer,
+                ValidAudience = string.IsNullOrWhiteSpace(jwtSettings.Audience) ? "HealLinkUsers" : jwtSettings.Audience,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
             });
 
         return services;

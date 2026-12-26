@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using HealLink.Domain.Users;
 using MediatR;
 using System;
@@ -9,5 +9,5 @@ using System.Threading.Tasks;
 
 namespace healLink.Application.Admins.Commands.ChangeTheRole;
 
-public record ChangeRoleToDoctorCommand(Guid UserId):IRequest<ErrorOr<User>>;
+public record ChangeRoleToDoctorCommand(Guid UserId):IRequest<ResultOf<User>>;
 

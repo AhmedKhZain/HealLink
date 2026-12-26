@@ -25,7 +25,7 @@ namespace HealLink.Infrastructure.Persistence.Repositories.MedicalHistories
             var query = _context.MedicalHistories.AsQueryable();
             if (!tracking)
                 query = query.AsNoTracking();
-            return await query.FirstOrDefaultAsync(m => m.Id == id);
+            return (await query.FirstOrDefaultAsync(m => m.Id == id))!;
         }
 
         public async Task<IEnumerable<MedicalHistory>> GetMedicalHistoriesByUserIdAsync(Guid userId, int PageSize = 12, int PageNum = 0, bool tracking = false)

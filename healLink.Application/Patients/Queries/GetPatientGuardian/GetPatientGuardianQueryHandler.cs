@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Patients.Common;
@@ -8,10 +9,10 @@ namespace healLink.Application.Patients.Queries.GetPatientGuardian;
 
 public class GetPatientGuardianQueryHandler
     (IPatientGuardianRepository patientGuardianRepository) 
-    : IRequestHandler<GetPatientGuardianQuery, ErrorOr<PatientGuardianResponse>>
+    : IRequestHandler<GetPatientGuardianQuery, ResultOf<PatientGuardianResponse>>
 {
 
-    public async Task<ErrorOr<PatientGuardianResponse>> Handle(GetPatientGuardianQuery request, CancellationToken cancellationToken)
+    public async Task<ResultOf<PatientGuardianResponse>> Handle(GetPatientGuardianQuery request, CancellationToken cancellationToken)
     {
         var p = await patientGuardianRepository.GetPatientGuardianByIdAsync(request.Id,false);
 

@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+﻿using Common.ResultOf;
 using HealLink.Application.Authentication.Common;
 using MediatR;
 
@@ -9,6 +9,6 @@ public partial record ResetPasswordCommand(
     string Email,
     string Token,
     string NewPassword
-) : IRequest<ErrorOr<AuthenticationResult>>;
+) : IRequest<ResultOf<AuthenticationResult>>;
 
 

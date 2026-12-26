@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Domain.Doctors;
@@ -12,9 +13,9 @@ public class ChangeRoleToDoctorCommandhandler(
     IPatientRepository patientRepository,
     ICurrentUserProvider userProvider,
     IUnitOfWork unitOfWork,
-    IUsersRepository usersRepository) : IRequestHandler<ChangeRoleToDoctorCommand, ErrorOr<User>>
+    IUsersRepository usersRepository) : IRequestHandler<ChangeRoleToDoctorCommand, ResultOf<User>>
 {
-    public async Task<ErrorOr<User>> Handle(ChangeRoleToDoctorCommand request, CancellationToken cancellationToken)
+    public async Task<ResultOf<User>> Handle(ChangeRoleToDoctorCommand request, CancellationToken cancellationToken)
     {
 
 
@@ -37,7 +38,7 @@ public class ChangeRoleToDoctorCommandhandler(
             await doctorRepository.AddDoctorAsync(Doctor);
         });
 
-        if (result.IsError)
+        if (result.IsFailure)
             return Error.Failure(description: "Failure on updating the database");
 
         User.NullThePassword();

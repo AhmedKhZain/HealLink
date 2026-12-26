@@ -26,10 +26,10 @@ namespace HealLink.Infrastructure.Persistence.Repositories.PatientDoctorSubscrip
 
         public async Task<PatientDoctorSubscription?> GetById(Guid subscriptionId, bool Tracking = false)
         {
-            var query = _context.PatientDoctorSubscriptions;
+            var query = _context.PatientDoctorSubscriptions.AsQueryable();
 
             if (!Tracking)
-                query.AsNoTracking();
+                query = query.AsNoTracking();
 
             return await query.FirstOrDefaultAsync(s => s.Id == subscriptionId);
 
@@ -37,7 +37,7 @@ namespace HealLink.Infrastructure.Persistence.Repositories.PatientDoctorSubscrip
 
         public async Task<IEnumerable<PatientDoctorSubscription>?> GetDoctorHistoryByIdAsync(Guid doctorId, bool Tracking = false)
         {
-            var query= _context.PatientDoctorSubscriptions.Where(s=>s.DoctorId == doctorId && s.ExpiryDate.Value < DateTime.Now);
+            var query = _context.PatientDoctorSubscriptions.Where(s => s.DoctorId == doctorId && s.ExpiryDate.HasValue && s.ExpiryDate.Value < DateTime.Now);
             if (!Tracking)
                 query= query.AsNoTracking();
             return await query.ToListAsync();
@@ -48,11 +48,11 @@ namespace HealLink.Infrastructure.Persistence.Repositories.PatientDoctorSubscrip
         {
             return Tracking
                 ? await _context.PatientDoctorSubscriptions
-                    .Where(s => s.DoctorId == doctorId && s.ExpiryDate.Value > DateTime.Now)
+                    .Where(s => s.DoctorId == doctorId && s.ExpiryDate.HasValue && s.ExpiryDate.Value > DateTime.Now)
                     .ToListAsync()
                 : await _context.PatientDoctorSubscriptions
                     .AsNoTracking()
-                    .Where(s => s.DoctorId == doctorId && s.ExpiryDate.Value > DateTime.Now)
+                    .Where(s => s.DoctorId == doctorId && s.ExpiryDate.HasValue && s.ExpiryDate.Value > DateTime.Now)
                     .ToListAsync();
 
         }
@@ -71,11 +71,11 @@ namespace HealLink.Infrastructure.Persistence.Repositories.PatientDoctorSubscrip
         {
             return Tracking
                 ? await _context.PatientDoctorSubscriptions
-                    .Where(s => s.PatientId == patientId && s.ExpiryDate.Value > DateTime.Now)
+                    .Where(s => s.PatientId == patientId && s.ExpiryDate.HasValue && s.ExpiryDate.Value > DateTime.Now)
                     .ToListAsync()
                 : await _context.PatientDoctorSubscriptions
                     .AsNoTracking()
-                    .Where(s => s.PatientId == patientId && s.ExpiryDate.Value > DateTime.Now)
+                    .Where(s => s.PatientId == patientId && s.ExpiryDate.HasValue && s.ExpiryDate.Value > DateTime.Now)
                     .ToListAsync();
         }
 

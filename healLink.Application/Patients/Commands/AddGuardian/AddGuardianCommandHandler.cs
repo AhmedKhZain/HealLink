@@ -1,7 +1,8 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
-using HealLink.Domain.Patients.HealLink.Domain.Patients;
+using HealLink.Domain.Patients;
 using MediatR;
 
 namespace healLink.Application.Patients.Commands.AddGuardian
@@ -10,9 +11,9 @@ namespace healLink.Application.Patients.Commands.AddGuardian
         IPatientGuardianRepository guardianRepository,
         IUnitOfWork unitOfWork,
         IPatientRepository patientRepository) 
-        : IRequestHandler<AddGuardianCommand, ErrorOr<Success>>
+        : IRequestHandler<AddGuardianCommand, ResultOf<Done>>
     {
-        public async Task<ErrorOr<Success>> Handle(AddGuardianCommand command, CancellationToken cancellationToken)
+        public async Task<ResultOf<Done>> Handle(AddGuardianCommand command, CancellationToken cancellationToken)
         {
             var patient = await patientRepository.GetPatientByUserIdAsync(command.patientId);
             var guardian = await patientRepository.GetPatientByUserIdAsync(command.guardianId);
@@ -32,11 +33,11 @@ namespace healLink.Application.Patients.Commands.AddGuardian
                     relationship.AddRelationship(command.relation);
 
             });
-            if (result.IsError)
+            if (result.IsFailure)
             {
                 return result.Errors;
             }
-            return Result.Success;
+            return Done.Default;
 
         }
     }

@@ -1,4 +1,5 @@
-using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Authentication.Commands.ConfirmEmail;
 using healLink.Application.Authentication.Commands.CreateToken;
 using healLink.Application.Authentication.Commands.PasswordReset;

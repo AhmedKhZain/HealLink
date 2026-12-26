@@ -1,8 +1,8 @@
-using ErrorOr;
+using Common.ResultOf;
 
 using MediatR;
 using HealLink.Application.Authentication.Common;
-using HealLink.Domain.Common;
+using Common.Services;
 using healLink.Application.Common.Interfaces.Service;
 using healLink.Application.Common.Interfaces.Repositories;
 
@@ -13,9 +13,9 @@ public class LoginQueryHandler(
     ITokenGenerator _tokenGenerator,
     IPasswordHasher _passwordHasher,
     IUsersRepository _usersRepository)
-        : IRequestHandler<LoginQuery, ErrorOr<AuthenticationResult>>
+        : IRequestHandler<LoginQuery, ResultOf<AuthenticationResult>>
 {
-    public async Task<ErrorOr<AuthenticationResult>> Handle(LoginQuery query, CancellationToken cancellationToken)
+    public async Task<ResultOf<AuthenticationResult>> Handle(LoginQuery query, CancellationToken cancellationToken)
     {
         var user = await _usersRepository.GetByEmailAsync(query.Email);
 

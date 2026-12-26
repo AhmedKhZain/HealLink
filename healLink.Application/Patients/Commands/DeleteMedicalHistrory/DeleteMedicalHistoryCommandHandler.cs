@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using MediatR;
@@ -12,9 +13,9 @@ namespace healLink.Application.Patients.Commands.DeleteMedicalHistrory;
 
 public class DeleteMedicalHistoryCommandHandler (
     IMedicalHistoryRepository _historyRepository,
-    IUnitOfWork _unitOfWork): IRequestHandler<DeleteMedicalHistoryCommand, ErrorOr<Success>>
+    IUnitOfWork _unitOfWork): IRequestHandler<DeleteMedicalHistoryCommand, ResultOf<Done>>
 {
-    public async Task<ErrorOr<Success>> Handle(DeleteMedicalHistoryCommand request, CancellationToken cancellationToken)
+    public async Task<ResultOf<Done>> Handle(DeleteMedicalHistoryCommand request, CancellationToken cancellationToken)
     {
 
         var medicalHistory = await _historyRepository.GetMedicalHistoryByIdAsync(request.MedicalHistoryId, true);
@@ -29,10 +30,10 @@ public class DeleteMedicalHistoryCommandHandler (
             await Task.CompletedTask;
         });
         
-        if (ruselt.IsError)
+        if (ruselt.IsFailure)
         {
             return ruselt.Errors;
         }
-        return Result.Success;
+        return Done.Default;
     }
 }

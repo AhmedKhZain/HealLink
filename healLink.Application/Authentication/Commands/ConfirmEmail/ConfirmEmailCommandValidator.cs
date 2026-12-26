@@ -1,13 +1,8 @@
 ﻿using FluentValidation;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace healLink.Application.Authentication.Commands.ConfirmEmail
 {
-    public class ConfirmEmailCommandValidator:
+    public class ConfirmEmailCommandValidator :
         AbstractValidator<ConfirmEmailCommand>
     {
         public ConfirmEmailCommandValidator()

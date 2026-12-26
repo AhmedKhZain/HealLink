@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Infrastructure.Services.Payment;
@@ -12,9 +13,9 @@ public class CancelRequestCommandHandler
     IDoctorRequestRepository doctorRequestRepository,
     IPaymentRepository paymentRepository,
     IPaymentService paymentService)
-    : IRequestHandler<RejectRequestCommand, ErrorOr<Success>>
+    : IRequestHandler<RejectRequestCommand, ResultOf<Done>>
 {
-    public async Task<ErrorOr<Success>> Handle(RejectRequestCommand request, CancellationToken cancellationToken)
+    public async Task<ResultOf<Done>> Handle(RejectRequestCommand request, CancellationToken cancellationToken)
     {
         var doctorRequest = await doctorRequestRepository.GetById(request.requestId);
         if (doctorRequest == null)
@@ -27,11 +28,11 @@ public class CancelRequestCommandHandler
 
 
 
-        PaymentIntent intent = null;
-        var result = new ErrorOr<Success>();
+        PaymentIntent? intent = null;
+        ResultOf<Done> result = Done.Default;
         try
         {
-            intent = await paymentService.CancelPayment(payment.PaymentProviderId);
+            intent = await paymentService.CancelPayment(payment.PaymentProviderId!);
 
             payment.MarkAsCancelled();
         }
@@ -51,10 +52,10 @@ public class CancelRequestCommandHandler
 
              
         }
-        if (result.IsError)
+        if (result.IsFailure)
             return result;
 
 
-        return new Success();
+        return new Done();
     }
 }

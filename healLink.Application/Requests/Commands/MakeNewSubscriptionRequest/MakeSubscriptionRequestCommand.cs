@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using HealLink.Application.Common.Authorization;
 using MediatR;
 
@@ -12,6 +12,6 @@ public record MakeSubscriptionRequestCommand
     string? RequestTypename,
     Guid? subscriptionId,
     string? FileLink)
-    :IRequest<ErrorOr<Guid>>;
+    :IRequest<ResultOf<Guid>>;
 
 

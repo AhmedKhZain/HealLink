@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Domain.Users;
@@ -14,12 +15,15 @@ namespace healLink.Application.Authentication.Commands.UpdateUserData
     public class UpdateUserDataCommandHandler
         (IUsersRepository _userRepository,
         IUnitOfWork _unitOfWork)
-        : IRequestHandler<UpdateUserDataCommand, ErrorOr<User>>
+        : IRequestHandler<UpdateUserDataCommand, ResultOf<User>>
         
     {
-        public async Task<ErrorOr<User>> Handle(UpdateUserDataCommand command, CancellationToken cancellationToken)
+        public async Task<ResultOf<User>> Handle(UpdateUserDataCommand command, CancellationToken cancellationToken)
         {
             var user = await _userRepository.GetByIdAsync(command.Id);
+            if (user is null)
+                return Error.NotFound("User", "User not found.");
+
             user.UpdateProfile(
                 command.ShowName,
                 command.FullName,
@@ -32,7 +36,7 @@ namespace healLink.Application.Authentication.Commands.UpdateUserData
                 return Task.CompletedTask;
             });
 
-            if (result.IsError)
+            if (result.IsFailure)
             {
                 return result.Errors;
             }

@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Domain.PatientDoctorSubscriptions;
@@ -17,9 +18,9 @@ public class AcceptRequestCommandHandler
     IPaymentRepository paymentRepository,
     IPaymentService paymentService,
     IRefundRepository refundRepository)
-    : IRequestHandler<AcceptRequestCommand, ErrorOr<Success>>
+    : IRequestHandler<AcceptRequestCommand, ResultOf<Done>>
 {
-    public async Task<ErrorOr<Success>> Handle(AcceptRequestCommand command, CancellationToken cancellationToken)
+    public async Task<ResultOf<Done>> Handle(AcceptRequestCommand command, CancellationToken cancellationToken)
     {
         var request = await doctorRequestRepository.GetById(command.RequestId);
         if (request == null) 
@@ -33,23 +34,25 @@ public class AcceptRequestCommandHandler
 
 
 
-        PatientDoctorSubscription subscription ;
+        PatientDoctorSubscription? subscription;
         if (request.Type == RequestType.Renewal)
         {
-            
-            subscription = await subscriptionRepository.GetById((Guid)request.SubscriptionId);
-            if(subscription == null) 
+            if (request.SubscriptionId is null)
+                return Error.NotFound();
+
+            subscription = await subscriptionRepository.GetById(request.SubscriptionId.Value);
+            if (subscription == null)
                 return Error.NotFound();
 
             request.SetSubscription(subscription);
         }
 
         var payment = await paymentRepository.GetpaymentByRequestId(command.RequestId);
-        if (payment is null)
+        if (payment is null || string.IsNullOrWhiteSpace(payment.PaymentProviderId))
             return Error.NotFound();
 
 
-        ErrorOr<Success> result;
+        ResultOf<Done> result;
         PaymentIntent intent;
         try
         {
@@ -94,7 +97,7 @@ public class AcceptRequestCommandHandler
         Refund refund;
         RefundItem item;
 
-        if (result.IsError)
+        if (result.IsFailure)
         {
             try
             {
@@ -111,7 +114,7 @@ public class AcceptRequestCommandHandler
                 paymentRepository.UpdatePayment(payment);
                 await refundRepository.AddRefundAsync(item);
             });
-            if (result.IsError)
+            if (result.IsFailure)
             {
                 return Error.Failure(description:"Failure in updating data after refund after failing in the subscription creating. ");
             }

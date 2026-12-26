@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Application.Authentication.Common;
@@ -17,9 +18,9 @@ namespace healLink.Application.Authentication.Queries.LogInWithRefreshToken
          IUserTokensRepository _refreshTokenRepository,
          IUnitOfWork _unitOfWork,
          IUserTokensRepository _tokensRepository)
-        : IRequestHandler<LogInWithRefreshTokenQuery, ErrorOr<AuthenticationResult>>
+        : IRequestHandler<LogInWithRefreshTokenQuery, ResultOf<AuthenticationResult>>
     {
-        public async Task<ErrorOr<AuthenticationResult>> Handle(LogInWithRefreshTokenQuery request, CancellationToken cancellationToken)
+        public async Task<ResultOf<AuthenticationResult>> Handle(LogInWithRefreshTokenQuery request, CancellationToken cancellationToken)
         {
 
             var token =  await _refreshTokenRepository
@@ -42,7 +43,7 @@ namespace healLink.Application.Authentication.Queries.LogInWithRefreshToken
                 _tokensRepository.Update(token);
                 return Task.CompletedTask;
             });
-            if (result.IsError)
+            if (result.IsFailure)
                 return result.Errors;
              
             return new AuthenticationResult(

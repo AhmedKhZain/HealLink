@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Application.Common.Models;
 using System.Security.Claims;
@@ -13,20 +14,20 @@ namespace HealLink.Api.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public ErrorOr<CurrentUser> GetCurrentUser()
+        public ResultOf<CurrentUser> GetCurrentUser()
         {
 
             var claims = _httpContextAccessor.HttpContext?.User?.Claims;
 
 
             var idClaim = TryGetUserId();
-            if (idClaim.IsError)
+            if (idClaim.IsFailure)
                 return Error.Forbidden();
             var id = idClaim.Value;
 
 
             var roleClaim = TryGetUserRole();
-            if (roleClaim.IsError)
+            if (roleClaim.IsFailure)
                 return Error.Forbidden();
             var role = roleClaim.Value;
 
@@ -41,7 +42,7 @@ namespace HealLink.Api.Services
 
 
         }
-        private ErrorOr<string> TryGetUserRole()
+        private ResultOf<string> TryGetUserRole()
         {
             var role = _httpContextAccessor.HttpContext?.User?.Claims
                 .FirstOrDefault(c => c.Type == "myRole")?.Value;
@@ -51,7 +52,7 @@ namespace HealLink.Api.Services
 
             return role;
         }
-        private ErrorOr<Guid> TryGetUserId()
+        private ResultOf<Guid> TryGetUserId()
         {
             var idClaim = _httpContextAccessor.HttpContext?.User?.Claims
                 .FirstOrDefault(c => c.Type == "id");

@@ -1,6 +1,6 @@
-﻿using healLink.Application.Common.Interfaces.Repositories;
+using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Patients.Common;
-using HealLink.Domain.Patients.HealLink.Domain.Patients;
+using HealLink.Domain.Patients;
 using HealLink.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 

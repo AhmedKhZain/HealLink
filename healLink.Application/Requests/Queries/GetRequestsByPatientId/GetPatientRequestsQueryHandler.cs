@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Domain.Requests;
@@ -9,10 +10,10 @@ namespace healLink.Application.Requests.Queries.GetRequestsByPatientId;
 
 public class GetPatientRequestsQueryHandler
     (IDoctorRequestRepository doctorRequestRepository) 
-    : IRequestHandler<GetPatientRequestsQuery, ErrorOr<IEnumerable<DoctorRequest>>>
+    : IRequestHandler<GetPatientRequestsQuery, ResultOf<IEnumerable<DoctorRequest>>>
 {
 
-    public async Task<ErrorOr<IEnumerable<DoctorRequest>>> Handle(GetPatientRequestsQuery request, CancellationToken cancellationToken)
+    public async Task<ResultOf<IEnumerable<DoctorRequest>>> Handle(GetPatientRequestsQuery request, CancellationToken cancellationToken)
     {
         
 
@@ -26,7 +27,7 @@ public class GetPatientRequestsQueryHandler
         
 
 
-        return requests.ToErrorOr();
+        return requests.ToResultOf();
 
 
     }

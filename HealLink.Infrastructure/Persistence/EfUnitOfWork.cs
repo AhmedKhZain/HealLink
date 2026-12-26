@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Service;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -43,7 +44,7 @@ namespace HealLink.Infrastructure.Persistence
             }
         }
 
-        public async Task<ErrorOr<Success>> ExecuteInTransactionAsync(Func<Task> action)
+        public async Task<ResultOf<Done>> ExecuteInTransactionAsync(Func<Task> action)
         {
             await StartTransactionAsync();
 
@@ -54,7 +55,7 @@ namespace HealLink.Infrastructure.Persistence
                 await action();
                 await CommitTransactionAsync();
 
-                return new Success();
+                return Done.Default;
             }
             catch (Exception ex)
             {
@@ -69,10 +70,10 @@ namespace HealLink.Infrastructure.Persistence
                     errors.Add(Error.Failure(code: rollbackEx.Source ?? "Rollback", description: rollbackEx.Message));
                 }
 
-                return ErrorOr<Success>.From(errors);
+                return ResultOf<Done>.FromErrors(errors);
             }
         }
-        public async Task<ErrorOr<Success>> ExecuteInTransactionAsync(
+        public async Task<ResultOf<Done>> ExecuteInTransactionAsync(
             params Func<Task>[] actions)
         {
             await StartTransactionAsync();
@@ -87,7 +88,7 @@ namespace HealLink.Infrastructure.Persistence
                 }
 
                 await CommitTransactionAsync();
-                return new Success();
+                return Done.Default;
             }
             catch (Exception ex)
             {
@@ -97,7 +98,7 @@ namespace HealLink.Infrastructure.Persistence
                 {
                     errors.Add(Error.Failure(code: rollbackEx.Source ?? "Rollback", description: rollbackEx.Message));
                 }
-                return ErrorOr<Success>.From(errors);
+                return ResultOf<Done>.FromErrors(errors);
             }
         }
 

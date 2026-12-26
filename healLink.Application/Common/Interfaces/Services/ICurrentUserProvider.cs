@@ -1,9 +1,9 @@
-using ErrorOr;
+using Common.ResultOf;
 using HealLink.Application.Common.Models;
 
 namespace healLink.Application.Common.Interfaces.Service;
 
 public interface ICurrentUserProvider
 {
-    ErrorOr<CurrentUser> GetCurrentUser();
+    ResultOf<CurrentUser> GetCurrentUser();
 }

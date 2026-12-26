@@ -1,4 +1,5 @@
-using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using FluentValidation;
 using MediatR;
 
@@ -7,7 +8,7 @@ namespace HealLink.Application.Common.Behaviors;
 public class ValidationBehavior<TRequest, TResponse>(IValidator<TRequest>? validator = null)
     : IPipelineBehavior<TRequest, TResponse>
         where TRequest : IRequest<TResponse>
-        where TResponse : IErrorOr
+        where TResponse : IResultOf
 {
     private readonly IValidator<TRequest>? _validator = validator;
 

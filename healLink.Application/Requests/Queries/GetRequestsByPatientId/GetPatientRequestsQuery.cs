@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using FluentValidation;
 using HealLink.Application.Common.Authorization;
 using HealLink.Domain.Requests;
@@ -15,7 +15,7 @@ namespace healLink.Application.Requests.Queries.GetRequestsByPatientId;
 
 public record GetPatientRequestsQuery
     (Guid PatientId,
-    bool newestFirst = true):IRequest<ErrorOr<IEnumerable<DoctorRequest>>>;
+    bool newestFirst = true):IRequest<ResultOf<IEnumerable<DoctorRequest>>>;
 
 
 public class GetPatientRequestsQueryValidator : AbstractValidator<GetPatientRequestsQuery>

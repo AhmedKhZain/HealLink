@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Domain.Users;
@@ -11,22 +12,22 @@ namespace healLink.Application.Authentication.Commands.ConfirmEmail
         IUsersRepository _usersRepository,
         IUnitOfWork _unitOfWork,
         IUserTokensRepository _tokenRepsitory)
-        : IRequestHandler<ConfirmEmailCommand, ErrorOr<Success>>
+        : IRequestHandler<ConfirmEmailCommand, ResultOf<Done>>
 
 
     {
-        public async Task<ErrorOr<Success>> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
+        public async Task<ResultOf<Done>> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
         {
-            var Token = await _tokenRepsitory.GetByTokenAndTypeAsyncAndUserId(request.Token,TokenTypes.EmailConfirmation,request.UserId);
+            var Token = await _tokenRepsitory.GetByTokenAndTypeAsyncAndUserId(request.Token, TokenTypes.EmailConfirmation, request.UserId);
 
-            
+
             var user = await _usersRepository.GetByEmailAsync(request.Email);
 
             if (Token is null
-                || user is null 
-                || !(user.Id==Token.UserId))
+                || user is null
+                || !(user.Id == Token.UserId))
             {
-                return Error.Custom(code:"NotFound",description:"No, Some Thing Went Worng" ,type:3);
+                return Error.Custom(code: "NotFound", description: "No, Some Thing Went Worng", type: 3);
             }
 
             if (Token.IsExpired())
@@ -40,10 +41,10 @@ namespace healLink.Application.Authentication.Commands.ConfirmEmail
                 return Task.CompletedTask;
             });
 
-            if (result.IsError)
+            if (result.IsFailure)
                 return result.Errors;
 
-            return new Success();
+            return new Done();
 
         }
     }

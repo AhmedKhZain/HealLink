@@ -1,7 +1,5 @@
-﻿using ErrorOr;
-using healLink.Application.Requests.Commands.AcceptRequest;
+﻿using healLink.Application.Requests.Commands.AcceptRequest;
 using healLink.Application.Requests.Commands.CancelPatientRequest;
-using healLink.Application.Requests.Commands.MakeNewSubscriptionRequest;
 using healLink.Application.Requests.Commands.RejectRequest;
 using healLink.Application.Requests.Queries.GetRequestsByDoctorId;
 
@@ -22,8 +20,9 @@ namespace HealLink.Api.Controllers
         {
             _sender = sender;
         }
+
         #region The following methods are used to handle Doctorside requests operations.
-        [HttpGet("GetRequests/{Id}")]
+        [HttpGet("{Id}")]
         public async Task<IActionResult> GetRequestsByDoctorId(Guid Id)
         {
             var command = new GetRequestsByDoctorIdQuery(Id);

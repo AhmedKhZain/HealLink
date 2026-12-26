@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using FluentValidation;
 using HealLink.Application.Common.Authorization;
 using MediatR;
@@ -9,7 +9,7 @@ public record AddGuardianCommand
     (Guid patientId,
     Guid guardianId,
     string? relation)
-    :IRequest<ErrorOr<Success>>;
+    :IRequest<ResultOf<Done>>;
 
 public class AddGuardianVlidator : AbstractValidator<AddGuardianCommand>
 {

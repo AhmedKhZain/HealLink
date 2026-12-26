@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using FluentValidation;
 using HealLink.Application.Common.Authorization;
 using MediatR;
@@ -13,7 +13,7 @@ namespace healLink.Application.Requests.Commands.CancelPatientRequest;
 public record CancelRequestCommand
     (
     Guid RequestId
-) : IRequest<ErrorOr<Success>>
+) : IRequest<ResultOf<Done>>
 {
     public class CancelRequestCommandValidator : AbstractValidator<CancelRequestCommand>
     {

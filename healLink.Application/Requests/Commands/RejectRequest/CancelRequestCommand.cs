@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using HealLink.Application.Common.Authorization;
 using MediatR;
 using Stripe.Forwarding;
@@ -10,4 +10,4 @@ using System.Threading.Tasks;
 
 namespace healLink.Application.Requests.Commands.RejectRequest;
 [Authorize(Role = "Doctor")]
-public record RejectRequestCommand(Guid requestId):IRequest<ErrorOr<Success>>;
+public record RejectRequestCommand(Guid requestId):IRequest<ResultOf<Done>>;

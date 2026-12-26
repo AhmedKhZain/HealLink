@@ -1,25 +1,26 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
+using Common.Services;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Application.Authentication.Common;
-using HealLink.Domain.Common;
 using HealLink.Domain.Users;
 using MediatR;
 
 
 namespace healLink.Application.Authentication.Commands.PasswordReset
 {
-    public class ResetPasswordCommandHandler (
+    public class ResetPasswordCommandHandler(
         IUsersRepository _usersRepository,
         IUnitOfWork _unitOfWork,
         ITokenGenerator _tokenGenerator,
         IUserTokensRepository _tokenRepsitory,
         IPasswordHasher _pawwwordHasher
-        ) : IRequestHandler<ResetPasswordCommand, ErrorOr<AuthenticationResult>>
+        ) : IRequestHandler<ResetPasswordCommand, ResultOf<AuthenticationResult>>
     {
-        public async Task<ErrorOr<AuthenticationResult>> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
+        public async Task<ResultOf<AuthenticationResult>> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
         {
-            
+
             var user = await _usersRepository.GetByEmailAsync(request.Email);
             if (user is null)
             {
@@ -29,7 +30,7 @@ namespace healLink.Application.Authentication.Commands.PasswordReset
             Console.WriteLine($"Type: {TokenTypes.PasswordReset}");
             Console.WriteLine($"UserId: {user.Id}");
 
-            var token = await _tokenRepsitory.GetByTokenAndTypeAsyncAndUserId(request.Token,TokenTypes.PasswordReset,user.Id);
+            var token = await _tokenRepsitory.GetByTokenAndTypeAsyncAndUserId(request.Token, TokenTypes.PasswordReset, user.Id);
 
             if (token is null)
             {
@@ -42,17 +43,17 @@ namespace healLink.Application.Authentication.Commands.PasswordReset
             }
             if (token.IsExpired())
             {
-                return Error.Custom(code:"TokenExpired" ,description:"The token has been Expired",type:4);
+                return Error.Custom(code: "TokenExpired", description: "The token has been Expired", type: 4);
             }
 
             var AuthToken = _tokenGenerator.GenerateJwtToken(user);
-            
+
             var passwordHashResult = user.UpdatePassword(request.NewPassword, _pawwwordHasher);
-            if (passwordHashResult.IsError)
+            if (passwordHashResult.IsFailure)
             {
                 return passwordHashResult.Errors;
             }
-            
+
             token.MarkUsed();
 
 
@@ -63,7 +64,7 @@ namespace healLink.Application.Authentication.Commands.PasswordReset
                 _usersRepository.Update(user);
                 return Task.CompletedTask;
             });
-            if (result.IsError) 
+            if (result.IsFailure)
                 return result.Errors;
 
 

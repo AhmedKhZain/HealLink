@@ -1,6 +1,6 @@
-﻿using ErrorOr;
-using HealLink.Domain.Common;
-using System.Data;
+﻿using Common.Errors;
+using Common.ResultOf;
+using Common.Services;
 
 namespace HealLink.Domain.Users;
 
@@ -27,10 +27,10 @@ public class User
     public User(string fullName,
         string nameToShow,
         string email,
-        string passwordHash, 
+        string passwordHash,
         Role? role = null,
-        Guid? id = null, 
-        bool isVerified = false, 
+        Guid? id = null,
+        bool isVerified = false,
         string? profilePhotolink = null)
     {
         Id = id ?? Guid.NewGuid();
@@ -53,12 +53,12 @@ public class User
         return passwordHasher.IsCorrectPassword(password, _passwordHash);
     }
 
-    public ErrorOr<Success> ChangeRole(Role newRole)
+    public ResultOf<Done> ChangeRole(Role newRole)
     {
         if (Role.Name == newRole.Name)
-            return Error.Custom(code: "DoneBefore", description: "The role is already assingd to the user.",type:3);
+            return Error.Conflict(code: "DoneBefore", description: "The role is already assigned to the user.");
         Role = newRole;
-        return Result.Success;
+        return new Done();
     }
     public void UpdateProfile(
         string? showName,
@@ -78,20 +78,20 @@ public class User
         if (email is not null)
         {
             Email = email;
-            IsVerified = false; 
+            IsVerified = false;
         }
     }
 
 
-    public ErrorOr<Success> UpdatePassword(string newPasswordHash, IPasswordHasher _passwordHasher)
+    public ResultOf<Done> UpdatePassword(string newPasswordHash, IPasswordHasher _passwordHasher)
     {
         var result = _passwordHasher.HashPassword(newPasswordHash);
-        if (result.IsError)
+        if (result.IsFailure)
         {
-            return result.Errors;
+            return result.Errors!;
         }
         _passwordHash = result.Value;
-        return Result.Success;
+        return new Done();
     }
 
     public void ConfirmEmail()

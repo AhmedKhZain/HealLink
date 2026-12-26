@@ -1,5 +1,6 @@
+using Common.Errors;
 using System.Reflection;
-using ErrorOr;
+using Common.ResultOf;
 using HealLink.Application.Common.Authorization;
 using MediatR;
 using healLink.Application.Common.Interfaces.Service;
@@ -9,7 +10,7 @@ namespace HealLink.Application.Common.Behaviors;
 public class AuthorizationBehavior<TRequest, TResponse>(ICurrentUserProvider _currentUserProvider)
     : IPipelineBehavior<TRequest, TResponse>
         where TRequest : IRequest<TResponse>
-        where TResponse : IErrorOr
+        where TResponse : IResultOf
 {
     public async Task<TResponse> Handle(
         TRequest request,
@@ -26,9 +27,9 @@ public class AuthorizationBehavior<TRequest, TResponse>(ICurrentUserProvider _cu
         }
 
         var currentUserRuselt = _currentUserProvider.GetCurrentUser();
-        if (currentUserRuselt.IsError)
+        if (currentUserRuselt.IsFailure)
         {
-            return (dynamic)currentUserRuselt.Errors.First();
+            return (dynamic)currentUserRuselt.Errors!.First();
         }
         var currentUser = currentUserRuselt.Value;
 

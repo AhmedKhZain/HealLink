@@ -36,6 +36,9 @@ namespace HealLink.Api
             }
 
 
+            app.UseExceptionHandler();
+            app.UseCors("AllowAll");
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

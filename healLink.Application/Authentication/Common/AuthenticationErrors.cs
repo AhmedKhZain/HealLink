@@ -1,4 +1,5 @@
-using ErrorOr;
+
+using Common.Errors;
 
 namespace HealLink.Application.Authentication.Common;
 

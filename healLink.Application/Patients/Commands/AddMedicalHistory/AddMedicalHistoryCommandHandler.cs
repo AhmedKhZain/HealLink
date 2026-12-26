@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Domain.MedicalHistories;
@@ -15,9 +16,9 @@ namespace healLink.Application.Patients.Commands.AddMedicalHistory
         (IMedicalHistoryRepository _medicalHistoryRepsitory,
          IUnitOfWork _UnitOfWork,
          IPatientRepository _patientRepository)
-        : IRequestHandler<AddMedicalHistoryCommand, ErrorOr<AddMedicalHistoryCommandResponse>>
+        : IRequestHandler<AddMedicalHistoryCommand, ResultOf<AddMedicalHistoryCommandResponse>>
     {
-        public async Task<ErrorOr<AddMedicalHistoryCommandResponse>> Handle(AddMedicalHistoryCommand request, CancellationToken cancellationToken)
+        public async Task<ResultOf<AddMedicalHistoryCommandResponse>> Handle(AddMedicalHistoryCommand request, CancellationToken cancellationToken)
         {
 
             
@@ -36,7 +37,7 @@ namespace healLink.Application.Patients.Commands.AddMedicalHistory
                 await _medicalHistoryRepsitory.AddMedicalHistoryAsync(medicalHistory);
 
             });
-            if (ruselt.IsError)
+            if (ruselt.IsFailure)
             {
                 return ruselt.Errors;
             }

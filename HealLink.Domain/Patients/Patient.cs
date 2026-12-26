@@ -1,10 +1,7 @@
-﻿using ErrorOr;
-using HealLink.Domain.MedicalHistories;
+﻿using HealLink.Domain.MedicalHistories;
 using HealLink.Domain.PatientDoctorSubscriptions;
-using HealLink.Domain.Patients.HealLink.Domain.Patients;
 using HealLink.Domain.Requests;
 using HealLink.Domain.Users;
-using Microsoft.VisualBasic;
 
 
 namespace HealLink.Domain.Patients

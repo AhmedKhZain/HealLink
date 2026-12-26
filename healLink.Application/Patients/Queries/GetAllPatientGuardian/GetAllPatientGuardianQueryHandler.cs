@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Patients.Common;
 using MediatR;
@@ -7,10 +8,10 @@ namespace healLink.Application.Patients.Queries.GetAllPatientGuardian;
 
 public class GetAllPatientGuardianQueryHandler 
     (IPatientGuardianRepository patientGuardianRepository)
-    : IRequestHandler<GetAllPatientGuardianQuery, ErrorOr<IEnumerable<PatientGuardianResponse>>>
+    : IRequestHandler<GetAllPatientGuardianQuery, ResultOf<IEnumerable<PatientGuardianResponse>>>
 {
 
-    public async Task<ErrorOr<IEnumerable<PatientGuardianResponse>>> Handle(GetAllPatientGuardianQuery request, CancellationToken cancellationToken)
+    public async Task<ResultOf<IEnumerable<PatientGuardianResponse>>> Handle(GetAllPatientGuardianQuery request, CancellationToken cancellationToken)
     {
         var patientGuardians = await patientGuardianRepository
             .GetPatientGuardianResponsesByUserIdAsync(request.UserId, request.PageNumber, request.PageSize,request.NewistFirst);
@@ -19,7 +20,7 @@ public class GetAllPatientGuardianQueryHandler
                 "No patient guardians found for the specified user.");
 
 
-        return patientGuardians.ToErrorOr<IEnumerable<PatientGuardianResponse>>();
+        return patientGuardians.ToResultOf<IEnumerable<PatientGuardianResponse>>();
     }
 }
 

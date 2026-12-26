@@ -1,4 +1,4 @@
-using ErrorOr;
+using Common.ResultOf;
 
 using MediatR;
 using HealLink.Application.Authentication.Common;
@@ -9,4 +9,4 @@ public record RegisterCommand(
     string FullName,
     string ShowName,
     string Email,
-    string Password) : IRequest<ErrorOr<AuthenticationResult>>;
+    string Password) : IRequest<ResultOf<AuthenticationResult>>;

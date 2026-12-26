@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using HealLink.Domain.MedicalHistories;
 using MediatR;
@@ -6,9 +7,9 @@ using MediatR;
 namespace healLink.Application.Patients.Queries.GetMedicalHistory;
 
 public class GetMedicalHistoryQueryHandler(
-    IMedicalHistoryRepository _historyRepository) : IRequestHandler<GetMedicalHistoryQuery, ErrorOr<IEnumerable<MedicalHistory>>>
+    IMedicalHistoryRepository _historyRepository) : IRequestHandler<GetMedicalHistoryQuery, ResultOf<IEnumerable<MedicalHistory>>>
 {
-    public async Task<ErrorOr<IEnumerable<MedicalHistory>>> Handle(GetMedicalHistoryQuery request, CancellationToken cancellationToken)
+    public async Task<ResultOf<IEnumerable<MedicalHistory>>> Handle(GetMedicalHistoryQuery request, CancellationToken cancellationToken)
     {
         IEnumerable<MedicalHistory> histories = await _historyRepository.GetMedicalHistoriesByUserIdAsync(
             request.UserId,

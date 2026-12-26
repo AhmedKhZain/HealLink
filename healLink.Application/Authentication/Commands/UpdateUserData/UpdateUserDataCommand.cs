@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using HealLink.Domain.Users;
 using MediatR;
 using System;
@@ -14,4 +14,4 @@ public record UpdateUserDataCommand
     string? ShowName,
     string? FullName,
     string? PhotoPath,
-    string? Email): IRequest<ErrorOr<User>>;
+    string? Email): IRequest<ResultOf<User>>;

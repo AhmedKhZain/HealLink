@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using HealLink.Domain.Requests;
 using Microsoft.Extensions.Options;
 using Stripe;
@@ -59,7 +60,7 @@ namespace HealLink.Infrastructure.Services.Payment
             {
                 return await service.CancelAsync(paymentIntentId);
             }
-            catch (StripeException ex)
+            catch (StripeException)
             {
                 throw;
             }

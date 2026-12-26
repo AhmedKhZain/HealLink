@@ -1,6 +1,5 @@
-﻿using healLink.Application.Patients.Common;
+using healLink.Application.Patients.Common;
 using HealLink.Domain.Patients;
-using HealLink.Domain.Patients.HealLink.Domain.Patients;
 
 namespace healLink.Application.Common.Interfaces.Repositories
 {

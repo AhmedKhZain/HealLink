@@ -26,7 +26,7 @@ namespace HealLink.Domain.PatientDoctorSubscriptions
 
 
         private PatientDoctorSubscriptionChatMessage() { }
-        public PatientDoctorSubscriptionChatMessage(Guid id, Guid SubscriptionId,string message,bool FromPatient=true,string attachmentLink=null)
+        public PatientDoctorSubscriptionChatMessage(Guid id, Guid SubscriptionId,string message,bool FromPatient=true,string? attachmentLink=null)
         {
             Id = id;
             PatientDoctorSubscriptionId = SubscriptionId;

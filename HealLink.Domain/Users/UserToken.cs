@@ -1,5 +1,4 @@
-﻿using ErrorOr;
-using HealLink.Domain.Users;
+﻿using HealLink.Domain.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;

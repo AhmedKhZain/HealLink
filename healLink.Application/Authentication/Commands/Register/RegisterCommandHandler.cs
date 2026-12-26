@@ -1,8 +1,9 @@
-using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using MediatR;
 using HealLink.Application.Authentication.Common;
 using HealLink.Domain.Users;
-using HealLink.Domain.Common;
+using Common.Services;
 using HealLink.Domain.Patients;
 using healLink.Application.Common.Interfaces.Service;
 using healLink.Application.Common.Interfaces.Repositories;
@@ -15,9 +16,9 @@ public class RegisterCommandHandler(
     IUsersRepository _usersRepository,
     IPatientRepository _iPationtRepsitory,
     IUnitOfWork _unitOfWork)
-        : IRequestHandler<RegisterCommand, ErrorOr<AuthenticationResult>>
+        : IRequestHandler<RegisterCommand, ResultOf<AuthenticationResult>>
 {
-    public async Task<ErrorOr<AuthenticationResult>> Handle(RegisterCommand command, CancellationToken cancellationToken)
+    public async Task<ResultOf<AuthenticationResult>> Handle(RegisterCommand command, CancellationToken cancellationToken)
     {
         if (await _usersRepository.ExistsByEmailAsync(command.Email))
         {
@@ -26,7 +27,7 @@ public class RegisterCommandHandler(
 
         var hashPasswordResult = _passwordHasher.HashPassword(command.Password);
 
-        if (hashPasswordResult.IsError)
+        if (hashPasswordResult.IsFailure)
         {
             return hashPasswordResult.Errors;
         }
@@ -45,7 +46,7 @@ public class RegisterCommandHandler(
             await _iPationtRepsitory.AddPatientAsync(new Patient(user.Id));
         });
 
-        if (result.IsError)
+        if (result.IsFailure)
             return result.Errors;
 
         var token = _tokenGenerator.GenerateJwtToken(user);

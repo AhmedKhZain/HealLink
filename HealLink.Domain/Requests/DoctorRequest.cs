@@ -14,7 +14,7 @@ namespace HealLink.Domain.Requests
         public Guid DoctorId { get; private set; }
         public Doctor Doctor { get; private set; } = null!;
 
-        public DoctorSubscriptionPlan Plan { get; private set; }
+        public DoctorSubscriptionPlan Plan { get; private set; } = null!;
 
         public Guid SenderId { get; private set; }
         public Patient Sender { get; private set; } = null!;
@@ -63,6 +63,9 @@ namespace HealLink.Domain.Requests
 
             if (Type == RequestType.Renewal)
             {
+                if (Subscription is null)
+                    throw new InvalidOperationException("Subscription is not set for this renewal request.");
+
                 Subscription.RenewSubscription(TimeSpan.FromDays(Plan.Value));
                 IsAccepted = true;
                 DecisionDate = DateTime.UtcNow;

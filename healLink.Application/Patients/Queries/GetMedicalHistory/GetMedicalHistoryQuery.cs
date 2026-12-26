@@ -1,8 +1,8 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using FluentValidation;
 using HealLink.Application.Common.Authorization;
 using HealLink.Domain.MedicalHistories;
-using HealLink.Domain.Patients.HealLink.Domain.Patients;
+using HealLink.Domain.Patients;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ public record GetMedicalHistoryQuery
     (Guid UserId,
     string Type,
     int PageNumber = 1,
-    int PageSize = 12):IRequest<ErrorOr<IEnumerable<MedicalHistory>>>;
+    int PageSize = 12):IRequest<ResultOf<IEnumerable<MedicalHistory>>>;
 
 
 public class GetMedicalHistoryQueryValidator : AbstractValidator<GetMedicalHistoryQuery>

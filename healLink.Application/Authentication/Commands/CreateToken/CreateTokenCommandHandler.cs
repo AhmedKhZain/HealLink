@@ -1,4 +1,5 @@
-﻿using ErrorOr;
+using Common.Errors;
+using Common.ResultOf;
 using healLink.Application.Common.Interfaces.Repositories;
 using healLink.Application.Common.Interfaces.Service;
 using HealLink.Application.Common.Helpers;
@@ -14,9 +15,9 @@ namespace healLink.Application.Authentication.Commands.CreateToken
         ITokenGenerator _tokenGenerator,
         IUserTokensRepository _tokenRepsitory,
         IEmailService _emailService)
-        : IRequestHandler<CreateTokenCommand, ErrorOr<Success>>
+        : IRequestHandler<CreateTokenCommand, ResultOf<Done>>
     {
-        public async Task<ErrorOr<Success>> Handle(CreateTokenCommand request, CancellationToken cancellationToken)
+        public async Task<ResultOf<Done>> Handle(CreateTokenCommand request, CancellationToken cancellationToken)
         {
 
 
@@ -37,16 +38,16 @@ namespace healLink.Application.Authentication.Commands.CreateToken
             {
                 return Error.Custom(code: "InvalidTokenType", description: "Invalid Token Type.", type: 4);
             }
-            
 
-            var token =  _tokenGenerator.GenerateUserTokens(user,tokenType);
 
-            
-            var result = await _unitOfWork.ExecuteInTransactionAsync(async()=>
+            var token = _tokenGenerator.GenerateUserTokens(user, tokenType);
+
+
+            var result = await _unitOfWork.ExecuteInTransactionAsync(async () =>
             {
                 await _tokenRepsitory.AddAsync(token);
             });
-            if (result.IsError)
+            if (result.IsFailure)
                 return result.Errors;
 
             await _emailService.SendEmailAsync(
@@ -55,7 +56,7 @@ namespace healLink.Application.Authentication.Commands.CreateToken
                 EmailBodyTemplates.GenerateTemplate(user.NameToShow, token.Token, token.Type)
             );
 
-            return new Success();
+            return new Done();
 
         }
     }

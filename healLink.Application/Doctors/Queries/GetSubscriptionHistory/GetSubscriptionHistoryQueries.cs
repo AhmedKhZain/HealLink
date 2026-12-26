@@ -1,4 +1,4 @@
-﻿using ErrorOr;
+using Common.ResultOf;
 using MediatR;
 using Stripe;
 using System.Linq;
@@ -8,4 +8,4 @@ namespace HealLink.Contracts.Doctors;
 
 public record GetSubscriptionHistoryQuery
     (Guid DoctorId)
-    :IRequest<ErrorOr<IEnumerable<SubscriptionHistoryResponse>>>;
+    :IRequest<ResultOf<IEnumerable<SubscriptionHistoryResponse>>>;
